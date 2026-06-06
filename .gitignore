@@ -13,6 +13,9 @@ logs/
 
 # Groups - per-installation state, not tracked
 groups/*
+# jobscout agent group definition (tracked on agentgroup/jobscout branch)
+!groups/jobscout/
+!groups/jobscout/**
 
 # Composer-managed CLAUDE.md artifacts (regenerated every spawn) and
 # per-group memory (CLAUDE.local.md) must never be committed.

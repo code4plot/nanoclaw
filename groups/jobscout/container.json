@@ -1,0 +1,12 @@
+{
+  "mcpServers": {},
+  "packages": {
+    "apt": [],
+    "npm": []
+  },
+  "additionalMounts": [],
+  "skills": "all",
+  "groupName": "JobScout",
+  "assistantName": "JobScout",
+  "agentGroupId": "ag-1780587421940-32vto5"
+}
