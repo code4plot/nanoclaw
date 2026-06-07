@@ -16,12 +16,33 @@ groups/*
 # jobscout agent group definition (tracked on agentgroup/jobscout branch)
 !groups/jobscout/
 !groups/jobscout/**
+# resumewriter agent group definition
+!groups/resumewriter/
+!groups/resumewriter/**
+# andy (dm-with-jazzdaman) agent group definition
+!groups/dm-with-jazzdaman/
+!groups/dm-with-jazzdaman/**
+# careercoach agent group definition
+!groups/careercoach/
+!groups/careercoach/**
 
 # Composer-managed CLAUDE.md artifacts (regenerated every spawn) and
 # per-group memory (CLAUDE.local.md) must never be committed.
 **/CLAUDE.local.md
 **/.claude-shared.md
 **/.claude-fragments/
+
+# Agent runtime memory files (written by agents, not tracked in git)
+groups/*/application_log/
+groups/*/resumes/
+groups/*/jd_cache/
+groups/*/master_cv.md
+groups/*/handoff.json
+groups/*/seen_reqs.db
+groups/*/search_profiles.json
+groups/*/context.md
+groups/*/download.txt
+groups/*/CLAUDE.md
 
 # Secrets
 *.keys.json

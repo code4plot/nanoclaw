@@ -1,0 +1,19 @@
+{
+  "model": "claude-sonnet-4-6",
+  "mcpServers": {},
+  "packages": {
+    "apt": [],
+    "npm": []
+  },
+  "additionalMounts": [
+    {
+      "hostPath": "~/nanoclaw-v2/groups/resumewriter",
+      "containerPath": "resumewriter-data",
+      "readonly": true
+    }
+  ],
+  "skills": "all",
+  "groupName": "CareerCoach",
+  "assistantName": "CareerCoach",
+  "agentGroupId": "59b316d3-1f2c-4f86-b250-5f2ed7ede19e"
+}

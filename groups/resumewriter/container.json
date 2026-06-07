@@ -1,0 +1,31 @@
+{
+  "model": "claude-opus-4-6",
+  "mcpServers": {},
+  "packages": {
+    "apt": [],
+    "npm": [
+      "@googleworkspace/cli@0.22.3"
+    ],
+    "run_steps": [
+      "apt-get update && apt-get install -y --no-install-recommends xz-utils && rm -rf /var/lib/apt/lists/* && curl -sL https://yihui.org/tinytex/install-bin-unix.sh | sh && /root/.TinyTeX/bin/x86_64-linux/tlmgr install geometry enumitem hyperref titlesec parskip lm && chmod -R a+rX /root/.TinyTeX && ln -sf /root/.TinyTeX/bin/x86_64-linux/pdflatex /usr/local/bin/pdflatex",
+      "mkdir -p /home/node/.config && ln -sf /workspace/extra/gws-config /home/node/.config/gws"
+    ]
+  },
+  "imageTag": "nanoclaw-agent-v2-2a38bd3e:e6ed86dd-05bc-4cdc-b54c-ce68dd975f97",
+  "additionalMounts": [
+    {
+      "hostPath": "~/git_repos/resumewriter/outputs",
+      "containerPath": "outputs",
+      "readonly": false
+    },
+    {
+      "hostPath": "~/.config/gws",
+      "containerPath": "gws-config",
+      "readonly": true
+    }
+  ],
+  "skills": "all",
+  "groupName": "ResumeWriter",
+  "assistantName": "ResumeWriter",
+  "agentGroupId": "e6ed86dd-05bc-4cdc-b54c-ce68dd975f97"
+}
