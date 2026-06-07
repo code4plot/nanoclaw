@@ -1,4 +1,5 @@
 {
+  "provider": "opencode",
   "mcpServers": {},
   "packages": {
     "apt": [],
