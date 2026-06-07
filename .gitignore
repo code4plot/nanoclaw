@@ -38,6 +38,7 @@ groups/*/resumes/
 groups/*/jd_cache/
 groups/*/master_cv.md
 groups/*/handoff.json
+groups/*/handoff_queue.json
 groups/*/seen_reqs.db
 groups/*/search_profiles.json
 groups/*/context.md
