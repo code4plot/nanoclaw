@@ -1,13 +1,24 @@
 {
-  "model": "claude-sonnet-4-6",
   "mcpServers": {},
   "packages": {
-    "apt": [],
-    "npm": []
+    "apt": [
+      "libgbm1",
+      "libnss3",
+      "libatk-bridge2.0-0",
+      "libdrm2",
+      "libxkbcommon0",
+      "libxcomposite1",
+      "libxdamage1",
+      "libxrandr2"
+    ],
+    "npm": [
+      "playwright"
+    ]
   },
   "additionalMounts": [],
   "skills": "all",
   "groupName": "JobScout",
   "assistantName": "JobScout",
-  "agentGroupId": "ag-1780587421940-32vto5"
+  "agentGroupId": "ag-1780587421940-32vto5",
+  "model": "claude-sonnet-4-6"
 }

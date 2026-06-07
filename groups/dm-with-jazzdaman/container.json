@@ -1,5 +1,4 @@
 {
-  "model": "claude-3-5-haiku-latest",
   "mcpServers": {},
   "packages": {
     "apt": [],
@@ -9,5 +8,6 @@
   "skills": "all",
   "groupName": "Andy",
   "assistantName": "Andy",
-  "agentGroupId": "ag-1780587203894-5pz6uo"
+  "agentGroupId": "ag-1780587203894-5pz6uo",
+  "model": "claude-haiku-4-5-20251001"
 }
