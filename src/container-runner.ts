@@ -3,7 +3,7 @@
  * Spawns agent containers with session folder + agent group folder mounts.
  * The container runs the v2 agent-runner which polls the session DB.
  */
-import { ChildProcess, execSync, spawn } from 'child_process';
+import { ChildProcess, spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -473,13 +473,29 @@ export async function buildAgentGroupImage(agentGroupId: string): Promise<void> 
   if (!configRow) throw new Error('Container config not found');
   const aptPackages = JSON.parse(configRow.packages_apt) as string[];
   const npmPackages = JSON.parse(configRow.packages_npm) as string[];
-  if (aptPackages.length === 0 && npmPackages.length === 0) {
+
+  // run_steps live only in container.json on disk (not in DB — no migration needed).
+  let runSteps: string[] = [];
+  const containerJsonPath = path.join(GROUPS_DIR, agentGroup.folder, 'container.json');
+  if (fs.existsSync(containerJsonPath)) {
+    try {
+      const fileConfig = JSON.parse(fs.readFileSync(containerJsonPath, 'utf-8')) as {
+        packages?: { run_steps?: string[] };
+      };
+      runSteps = fileConfig.packages?.run_steps ?? [];
+    } catch {}
+  }
+
+  if (aptPackages.length === 0 && npmPackages.length === 0 && runSteps.length === 0) {
     throw new Error('No packages to install. Use install_packages first.');
   }
 
   let dockerfile = `FROM ${CONTAINER_IMAGE}\nUSER root\n`;
   if (aptPackages.length > 0) {
     dockerfile += `RUN apt-get update && apt-get install -y ${aptPackages.join(' ')} && rm -rf /var/lib/apt/lists/*\n`;
+  }
+  for (const step of runSteps) {
+    dockerfile += `RUN ${step}\n`;
   }
   if (npmPackages.length > 0) {
     // pnpm skips build scripts unless packages are allowlisted. Append each
@@ -495,14 +511,33 @@ export async function buildAgentGroupImage(agentGroupId: string): Promise<void> 
 
   log.info('Building per-agent-group image', { agentGroupId, imageTag, apt: aptPackages, npm: npmPackages });
 
-  // Write Dockerfile to temp file and build
+  // Write Dockerfile to temp file and build.
+  // spawn (async) + stdio:'inherit' avoids two failure modes:
+  //   1. execSync with stdio:'pipe' fills the pipe buffer on large builds (texlive,
+  //      TinyTeX) causing spawnSync ETIMEDOUT before the build finishes.
+  //   2. execSync blocks the event loop, preventing the socket server from
+  //      responding to other connections while the build runs.
   const tmpDockerfile = path.join(DATA_DIR, `Dockerfile.${agentGroupId}`);
   fs.writeFileSync(tmpDockerfile, dockerfile);
   try {
-    execSync(`${CONTAINER_RUNTIME_BIN} build -t ${imageTag} -f ${tmpDockerfile} .`, {
-      cwd: DATA_DIR,
-      stdio: 'pipe',
-      timeout: 900_000,
+    await new Promise<void>((resolve, reject) => {
+      const proc = spawn(CONTAINER_RUNTIME_BIN, ['build', '-t', imageTag, '-f', tmpDockerfile, '.'], {
+        cwd: DATA_DIR,
+        stdio: 'inherit',
+      });
+      const timer = setTimeout(() => {
+        proc.kill();
+        reject(new Error('Docker build timed out after 15 minutes'));
+      }, 900_000);
+      proc.on('close', (code) => {
+        clearTimeout(timer);
+        if (code === 0) resolve();
+        else reject(new Error(`Docker build failed with exit code ${code}`));
+      });
+      proc.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
     });
   } finally {
     fs.unlinkSync(tmpDockerfile);

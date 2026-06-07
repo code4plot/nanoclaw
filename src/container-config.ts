@@ -32,7 +32,7 @@ export interface AdditionalMountConfig {
 /** Shape of the materialized `container.json` file read by the container runner. */
 export interface ContainerConfig {
   mcpServers: Record<string, McpServerConfig>;
-  packages: { apt: string[]; npm: string[] };
+  packages: { apt: string[]; npm: string[]; run_steps?: string[] };
   imageTag?: string;
   additionalMounts: AdditionalMountConfig[];
   skills: string[] | 'all';
@@ -83,6 +83,17 @@ export function materializeContainerJson(agentGroupId: string): ContainerConfig 
   const p = path.join(GROUPS_DIR, group.folder, 'container.json');
   const dir = path.dirname(p);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+  // Preserve run_steps from the existing file — they live only on disk, not in DB.
+  if (fs.existsSync(p)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(p, 'utf-8')) as ContainerConfig;
+      if (existing.packages?.run_steps?.length) {
+        config.packages.run_steps = existing.packages.run_steps;
+      }
+    } catch {}
+  }
+
   fs.writeFileSync(p, JSON.stringify(config, null, 2) + '\n');
 
   return config;
