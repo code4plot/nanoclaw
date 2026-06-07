@@ -1,5 +1,4 @@
 {
-  "model": "claude-opus-4-6",
   "mcpServers": {},
   "packages": {
     "apt": [],
@@ -27,5 +26,6 @@
   "skills": "all",
   "groupName": "ResumeWriter",
   "assistantName": "ResumeWriter",
-  "agentGroupId": "e6ed86dd-05bc-4cdc-b54c-ce68dd975f97"
+  "agentGroupId": "e6ed86dd-05bc-4cdc-b54c-ce68dd975f97",
+  "model": "claude-opus-4-6"
 }
